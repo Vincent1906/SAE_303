@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jardin connecté, tracker T02</title>
+  <meta name="description" content="Tableau de bord du tracker T02 du jardin connecté de l'IUT de Béziers : mesures en direct des plantes de la zone.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Outfit:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="tableau">
+  <a class="bouton bouton--primaire bouton--ar" href="ar.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg>
+    <span>Mode AR</span>
+  </a>
+
+  <main class="conteneur page" id="contenu">
+    <p class="alerte" id="alerte" role="alert" hidden></p>
+    <p class="alerte" id="alerte-sonde" role="status" hidden></p>
+
+    <section class="section" id="en-ce-moment" aria-labelledby="titre-moment">
+      <div class="section__tete">
+        <h1 id="titre-moment">En ce moment</h1>
+        <p class="sous-titre">Les barres montrent la moyenne par jour des 7 derniers jours.</p>
+      </div>
+      <div class="grille-moment">
+        <article class="carte carte-humidite" aria-labelledby="titre-humidite">
+          <div class="carte__tete">
+            <h3 class="titre-fort" id="titre-humidite">Humidité du sol</h3>
+            <span class="pastille" id="pastille-humidite" data-etat="unknown">Pas de mesure</span>
+          </div>
+          <div class="jauge" id="jauge">
+            <p class="jauge__centre">
+              <span class="jauge__valeur"><span id="valeur-humidite">—</span><span class="jauge__unite" id="unite-humidite">%</span></span>
+              <span class="jauge__zone" id="zone-humidite"></span>
+            </p>
+          </div>
+          <ul class="legende-zones" id="legende-zones"></ul>
+          <p class="source" id="source-humidite"></p>
+        </article>
+        <div class="mesures" id="mesures"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="titre-historique">
+      <div class="section__tete section__tete--onglets">
+        <div class="section__titres">
+          <h2 id="titre-historique">Historique</h2>
+          <p class="sous-titre">Sonde du sol, heures de Paris</p>
+        </div>
+        <div class="onglets" id="periodes" role="radiogroup" aria-label="Période affichée">
+          <button type="button" role="radio" aria-checked="false" data-periode="24h">24 h</button>
+          <button type="button" role="radio" aria-checked="true" data-periode="7j">7 jours</button>
+          <button type="button" role="radio" aria-checked="false" data-periode="30j">30 jours</button>
+        </div>
+      </div>
+      <div class="grille-historique">
+        <figure class="carte carte-graphe carte-graphe--large">
+          <figcaption>
+            <h3 id="titre-graphe-humidite">Humidité du sol</h3>
+            <p class="sous-titre" data-periode-texte></p>
+          </figcaption>
+          <div class="graphe" id="graphe-humidite"></div>
+        </figure>
+        <figure class="carte carte-graphe">
+          <figcaption>
+            <h3 id="titre-graphe-temperature">Température du sol</h3>
+            <p class="sous-titre" data-periode-texte></p>
+          </figcaption>
+          <div class="graphe" id="graphe-temperature"></div>
+        </figure>
+        <figure class="carte carte-graphe">
+          <figcaption>
+            <h3>Zone idéale</h3>
+            <p class="sous-titre" id="texte-zone"></p>
+          </figcaption>
+          <div class="anneau">
+            <div class="anneau__dessin" id="graphe-anneau"></div>
+            <ul class="anneau__legende" id="legende-anneau"></ul>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="titre-plantes">
+      <div class="section__tete">
+        <h2 id="titre-plantes">Vos plantes</h2>
+        <p class="sous-titre" id="texte-plantes">Choisissez une plante pour afficher ses mesures.</p>
+      </div>
+      <div class="grille-plantes" id="plantes"></div>
+    </section>
+
+    <section class="section" aria-labelledby="titre-espece">
+      <div class="section__tete">
+        <h2 id="titre-espece">L'espèce</h2>
+        <p class="sous-titre">Fiche fournie par l'API du jardin.</p>
+      </div>
+      <article class="carte carte-espece">
+        <div class="carte-espece__identite">
+          <h3 id="espece-nom">Chargement…</h3>
+          <p class="carte-espece__latin" id="espece-latin"></p>
+          <p id="espece-resume"></p>
+        </div>
+        <dl class="reperes" id="reperes"></dl>
+        <div class="floraison">
+          <h3>Floraison</h3>
+          <div class="floraison__mois" id="mois"></div>
+          <p class="sous-titre" id="mois-legende"></p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied__ligne">
+      <p>SAÉ 3.03 Jardin connecté, BUT MMI 2, IUT de Béziers. Groupe T02.</p>
+      <p>Données : <a href="https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api/">API du jardin connecté</a></p>
+    </div>
+  </footer>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="fleur" viewBox="0 0 40 40">
+      <g fill="currentColor">
+        <path d="M20 2.5c1.6 0 2.4 3 2.2 6.6-.8.2-1.5.3-2.2.3s-1.4-.1-2.2-.3C17.6 5.5 18.4 2.5 20 2.5Z"/>
+        <path d="M20 2.5c1.6 0 2.4 3 2.2 6.6-.8.2-1.5.3-2.2.3s-1.4-.1-2.2-.3C17.6 5.5 18.4 2.5 20 2.5Z" transform="rotate(40 20 20)"/>
+        <path d="M20 2.5c1.6 0 2.4 3 2.2 6.6-.8.2-1.5.3-2.2.3s-1.4-.1-2.2-.3C17.6 5.5 18.4 2.5 20 2.5Z" transform="rotate(80 20 20)"/>
+        <path d="M20 2.5c1.6 0 2.4 3 2.2 6.6-.8.2-1.5.3-2.2.3s-1.4-.1-2.2-.3C17.6 5.5 18.4 2.5 20 2.5Z" transform="rotate(120 20 20)"/>
+        <path d="M20 2.5c1.6 0 2.4 3 2.2 6.6-.8.2-1.5.3-2.2.3s-1.4-.1-2.2-.3C17.6 5.5 18.4 2.5 20 2.5Z" transform="rotate(160 20 20)"/>
+        <path d="M20 2.5c1.6 0 2.4 3 2.2 6.6-.8.2-1.5.3-2.2.3s-1.4-.1-2.2-.3C17.6 5.5 18.4 2.5 20 2.5Z" transform="rotate(200 20 20)"/>
+        <path d="M20 2.5c1.6 0 2.4 3 2.2 6.6-.8.2-1.5.3-2.2.3s-1.4-.1-2.2-.3C17.6 5.5 18.4 2.5 20 2.5Z" transform="rotate(240 20 20)"/>
+        <path d="M20 2.5c1.6 0 2.4 3 2.2 6.6-.8.2-1.5.3-2.2.3s-1.4-.1-2.2-.3C17.6 5.5 18.4 2.5 20 2.5Z" transform="rotate(280 20 20)"/>
+        <path d="M20 2.5c1.6 0 2.4 3 2.2 6.6-.8.2-1.5.3-2.2.3s-1.4-.1-2.2-.3C17.6 5.5 18.4 2.5 20 2.5Z" transform="rotate(320 20 20)"/>
+        <circle cx="20" cy="20" r="8.6"/>
+      </g>
+      <g fill="var(--fleur-coeur, #fff)">
+        <circle cx="20" cy="20" r="1.4"/><circle cx="16.6" cy="18.2" r="1.1"/><circle cx="23.2" cy="17.6" r="1.1"/>
+        <circle cx="17.4" cy="22.8" r="1.1"/><circle cx="22.6" cy="23" r="1.1"/><circle cx="20" cy="15.4" r="1"/>
+        <circle cx="24.6" cy="20.6" r="1"/><circle cx="15.2" cy="21" r="1"/><circle cx="20.2" cy="25" r="1"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <script src="commun.js"></script>
+  <script src="graphique.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
